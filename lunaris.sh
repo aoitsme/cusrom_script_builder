@@ -161,7 +161,7 @@ start_build_process() {
     export TARGET_USE_FILES=true
     export TARGET_USE_GPHOTOS=true
     export TARGET_USE_MAPS=false
-    export TARGET_EXCLUDE_MATLOG=true
+    export TARGET_DISABLE_MATLOG=true
     export TARGET_USE_WALLPAPERS=true
     export USE_REALITY_ENGINE=true
     export PRODUCT_NO_CAMERA=false
