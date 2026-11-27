@@ -1,0 +1,22 @@
+From c1008faf43aed9913a0926f4ce7e38f47673ea47 Mon Sep 17 00:00:00 2001
+From: aoi-itsme <aoitsme01@gmail.com>
+Date: Sat, 10 Oct 2026 22:29:56 +0700
+Subject: [PATCH] tama-common: Add crdroid maintainer
+
+---
+ overlay/packages/apps/Settings/res/values/cr_strings.xml | 6 ++++++
+ 1 file changed, 6 insertions(+)
+ create mode 100644 overlay/packages/apps/Settings/res/values/cr_strings.xml
+
+diff --git a/overlay/packages/apps/Settings/res/values/cr_strings.xml b/overlay/packages/apps/Settings/res/values/cr_strings.xml
+new file mode 100644
+index 0000000..3571a5f
+--- /dev/null
++++ b/overlay/packages/apps/Settings/res/values/cr_strings.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <!-- Android version screen, build maintainer -->
++    <string name="build_maintainer_summary">aoitsme</string>
++    <string name="build_maintainer_donate_url" translatable="false">https://saweria.co/Kanonify</string>
++</resources>
