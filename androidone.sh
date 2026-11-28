@@ -153,11 +153,13 @@ start_build_process() {
     
     echo "Starting ROM build..."
     . build/envsetup.sh
+    export WITH_GMS=true
     export TARGET_SUPPORT_MINIMAL_GAPPS=false
     export TARGET_HAS_GEMINI_BOOTANIMATION=true
     export TARGET_SUPPORT_LIVE_WALLPAPER=true
     export GMS_VOICE_MODEL_INCLUDED=true
     lunch aosp_"$DEVICE_CODE"-bp4a-userdebug
+    m otaimage -j$(nproc --all)
 
     BUILD_STATUS=${PIPESTATUS[0]}
 
