@@ -144,6 +144,11 @@ start_build_process() {
     git am 002-temp-fix-camera.patch
     cd -
 
+    cd android/system/logging
+    wget https://github.com/ximi-daisy/android_system_logging/commit/5dc077d59ad4e564e71b98975befcd2b3a5119fa.patch
+    git am 5dc077d59ad4e564e71b98975befcd2b3a5119fa.patch
+    cd -
+
     echo "Cloning device trees..."
     git clone https://github.com/aoitsme/stargate_kernel_sony_tama -b stargate kernel/sony/sdm845
     git clone https://github.com/aoitsme/android_device_sony_"$DEVICE_CODE" -b axion-23.2 device/sony/"$DEVICE_CODE"
