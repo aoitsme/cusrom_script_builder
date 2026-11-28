@@ -116,6 +116,7 @@ start_build_process() {
     echo "Removing local changes..."
     rm -rf .repo/local_manifests
     rm -rf frameworks/native
+    rm -rf system/logging
     rm -rf kernel/sony
     rm -rf device/sony
     rm -rf hardware/sony
@@ -144,7 +145,7 @@ start_build_process() {
     git am 002-temp-fix-camera.patch
     cd -
 
-    cd android/system/logging
+    cd system/logging
     wget https://github.com/ximi-daisy/android_system_logging/commit/5dc077d59ad4e564e71b98975befcd2b3a5119fa.patch
     git am 5dc077d59ad4e564e71b98975befcd2b3a5119fa.patch
     cd -
