@@ -44,3 +44,8 @@ curl -fsSL https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/
 ```
 curl -fsSL https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/pixel.sh | bash -s -- --codename
 ```
+
+<b> - PixelOS-GM </b>
+```
+curl -fsSL https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/pixel-gm.sh | bash -s -- --codename
+```
