@@ -1,5 +1,10 @@
 # <b>Command Line </b>
 
+<b> - AndroidOne-Experience </b>
+```
+curl -fsSL https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/androidone.sh | bash -s -- --codename
+```
+
 <b> - AxionAOSP </b>
 ```
 curl -fsSL https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/axion.sh | bash -s -- --codename
