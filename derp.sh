@@ -145,6 +145,12 @@ start_build_process() {
     git reset --hard 59be632a60c69882bf5f772e31b2a60ca68dc483
     cd -
 
+    rm -rf packages/apps/CellBroadcastReceiver
+    git clone https://github.com/LineageOS/android_packages_apps_CellBroadcastReceiver -b lineage-23.2 packages/apps/CellBroadcastReceiver
+    cd packages/apps/CellBroadcastReceiver
+    git reset --hard 6ea8f37467f03399cff964d47f993b18b220706c
+    cd -
+
     echo "Patch frameroks_native..."
     cd frameworks/native
     wget https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/patch/001-temp-fix-camera.patch
