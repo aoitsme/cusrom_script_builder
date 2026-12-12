@@ -1,13 +1,13 @@
+
 #!/bin/bash
 
 # =========================================================
 # CONFIGURATION
 # =========================================================
-# This token was retrieved from your previous log for continuous functionality.
-TG_BOT_TOKEN=$(echo "ODE1MzkzMzk3NjpBQUduZHRpdE5CZUJja2Uyc2pLa0g1R1JWMjdyWVNzRTF6OA==" | base64 -d)
+TG_BOT_TOKEN="YOUR_NEW_TELEGRAM_BOT_TOKEN"
 TG_CHAT_ID=$(echo "LTEwMDI0NzY1OTcwNTY=" | base64 -d)
 DEVICE_CODE="unknown"
-BUILD_TARGET="AxionAOSP"
+BUILD_TARGET="crDroid"
 ANDROID_VERSION="16"
 
 # Setup Timezone
@@ -60,7 +60,7 @@ upload_files() {
 if [ $# -eq 0 ]; then
     echo "Error: No file specified for upload." >&2
     echo "Usage: $0 /path/to/your/file" >&2
-    exit 1
+    return 1
 fi
 
 echo "Fetching best server from Gofile..." >&2
@@ -71,12 +71,11 @@ if [ -z "$BEST_SERVER" ]; then
     BEST_SERVER="store3"
 fi
 
-UPLOAD_FAILED=0
-UPLOAD_RESULTS=""
+local UPLOAD_FAILED=0
 
 for FILE in "$@"; do
   if [ ! -f "$FILE" ]; then
-    echo "\"$FILE\" not found!" >&2
+    echo "\"$FILE\" not found! Skipping." >&2
     UPLOAD_FAILED=1
     continue
   fi
@@ -97,9 +96,9 @@ for FILE in "$@"; do
           echo "Success!" >&2
           echo "Link: ${GOLINK}" >&2
 
-          UPLOAD_RESULTS+="${FILENAME}|${FILESIZE}|${GOLINK}"$'\n'
+          echo "${FILENAME}|${FILESIZE}|${GOLINK}"
       else
-          echo "Failed to retrieve download link for $FILENAME." >&2
+          echo "Upload failed: Download link not found." >&2
           UPLOAD_FAILED=1
       fi
   else
@@ -108,13 +107,12 @@ for FILE in "$@"; do
   fi
 done
 
-if [[ $UPLOAD_FAILED -eq 0 ]]; then
-    printf "%s" "$UPLOAD_RESULTS"
-    return 0
-else
+if [[ $UPLOAD_FAILED -eq 1 ]]; then
     echo "UPLOAD_FAILED"
     return 1
 fi
+
+return 0
 }
 
 # =========================================================
@@ -130,7 +128,6 @@ start_build_process() {
     
     echo "Removing local changes..."
     rm -rf .repo/local_manifests
-    rm -rf system/logging
     rm -rf kernel/sony
     rm -rf device/sony
     rm -rf hardware/sony
@@ -143,29 +140,33 @@ start_build_process() {
     git config --global user.email "aoitsme01@gmail.com"
 
     echo "Initializing repo..."
-    repo init --depth=1 -u https://github.com/AxionAOSP/android.git -b lineage-23.2 --git-lfs
-    repo sync
+    repo init -u https://github.com/crdroidandroid/android.git -b 16.0 --git-lfs --no-clone-bundle --depth=1
 
-    echo "Patch sources..."
-    cd system/logging
-    wget https://github.com/ximi-daisy/android_system_logging/commit/5dc077d59ad4e564e71b98975befcd2b3a5119fa.patch
-    git am 5dc077d59ad4e564e71b98975befcd2b3a5119fa.patch
-    cd -
+    echo "Syncing sources..."
+    if [ -f /opt/crave/resync.sh ]; then
+      /opt/crave/resync.sh
+    fi
+    repo sync
 
     echo "Cloning device trees..."
     git clone https://github.com/aoitsme/stargate_kernel_sony_tama -b stargate kernel/sony/sdm845
-    git clone https://github.com/aoitsme/android_device_sony_"$DEVICE_CODE" -b axion-23.2 device/sony/"$DEVICE_CODE"
-    git clone https://github.com/aoitsme/android_device_sony_tama-common -b axion-23.2 device/sony/tama-common
+    git clone https://github.com/aoitsme/android_device_sony_"$DEVICE_CODE" -b lineage-23.2 device/sony/"$DEVICE_CODE"
+    git clone https://github.com/aoitsme/android_device_sony_tama-common -b lineage-23.2-dolby device/sony/tama-common
     git clone https://github.com/aoitsme/android_hardware_sony_SonyOpenTelephony -b lineage-23.2 hardware/sony/SonyOpenTelephony
     git clone https://github.com/aoitsme/proprietary_vendor_sony_"$DEVICE_CODE" -b lineage-23.2 vendor/sony/"$DEVICE_CODE"
     git clone https://github.com/aoitsme/proprietary_vendor_sony_tama-common -b lineage-23.2 vendor/sony/tama-common
     git clone https://github.com/aoitsme/keys -b new vendor/lineage-priv
     git clone https://github.com/tranQuila-Project/vendor_lunaris_dolby vendor/lunaris/dolby
+
+    echo "Patch device trees..."
+    cd device/sony/tama-common
+    wget https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/patch/001-crdroid-maintainer.patch
+    git am 001-crdroid-maintainer.patch
+    cd -
     
     echo "Starting ROM build..."
     . build/envsetup.sh
-    axion "$DEVICE_CODE" userdebug va
-    ax -br
+    brunch "$DEVICE_CODE"
 
     BUILD_STATUS=${PIPESTATUS[0]}
 
@@ -175,7 +176,6 @@ start_build_process() {
 
     if [[ $BUILD_STATUS -eq 0 ]]; then
         PRODUCT_OUT="out/target/product/$DEVICE_CODE"
-
         ZIP_FILE=$(ls -t "$PRODUCT_OUT"/*"$DEVICE_CODE"*.zip 2>/dev/null | head -n 1)
 
         UPLOAD_RESULT=$(upload_files \
@@ -183,12 +183,11 @@ start_build_process() {
             "$PRODUCT_OUT/boot.img" \
             "$PRODUCT_OUT/dtbo.img")
 
-        if [[ "$UPLOAD_RESULT" != "UPLOAD_FAILED" ]]; then
+        if [[ "$UPLOAD_RESULT" != *"UPLOAD_FAILED"* ]]; then
             UPLOAD_LINKS=""
 
             while IFS='|' read -r FILENAME FILESIZE GOLINK; do
                 [[ -z "$FILENAME" ]] && continue
-
                 UPLOAD_LINKS+=$'\n   - <a href="'"$GOLINK"$'">'"$FILENAME"$'</a> ('"$FILESIZE"$')'
             done <<< "$UPLOAD_RESULT"
 
