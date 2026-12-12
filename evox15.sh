@@ -8,7 +8,7 @@ TG_BOT_TOKEN=$(echo "ODE1MzkzMzk3NjpBQUduZHRpdE5CZUJja2Uyc2pLa0g1R1JWMjdyWVNzRTF
 TG_CHAT_ID=$(echo "LTEwMDI0NzY1OTcwNTY=" | base64 -d)
 DEVICE_CODE="unknown"
 BUILD_TARGET="Evolution-X"
-ANDROID_VERSION="16"
+ANDROID_VERSION="15"
 
 # Setup Timezone
 export TZ="Asia/Jakarta"
