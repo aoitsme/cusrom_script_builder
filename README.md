@@ -25,7 +25,12 @@ curl -fsSL https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/
 curl -fsSL https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/derp.sh | bash -s -- --codename
 ```
 
-<b> - Evox </b>
+<b> - Evox A15 </b>
+```
+curl -fsSL https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/evox15.sh | bash -s -- --codename
+```
+
+<b> - Evox A16 </b>
 ```
 curl -fsSL https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/evox.sh | bash -s -- --codename
 ```
