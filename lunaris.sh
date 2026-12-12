@@ -115,7 +115,6 @@ start_build_process() {
     
     echo "Removing local changes..."
     rm -rf .repo/local_manifests
-    rm -rf frameworks/native
     rm -rf system/logging
     rm -rf kernel/sony
     rm -rf device/sony
@@ -137,21 +136,13 @@ start_build_process() {
     fi
     repo sync -c --force-sync --no-clone-bundle --no-tags
 
-    echo "Patch frameroks_native..."
-    cd frameworks/native
-    wget https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/patch/001-temp-fix-camera.patch
-    wget https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/patch/002-temp-fix-camera.patch
-    git am 001-temp-fix-camera.patch
-    git am 002-temp-fix-camera.patch
-    cd -
-
     cd system/logging
     wget https://github.com/ximi-daisy/android_system_logging/commit/5dc077d59ad4e564e71b98975befcd2b3a5119fa.patch
     git am 5dc077d59ad4e564e71b98975befcd2b3a5119fa.patch
     cd -
 
     echo "Cloning device trees..."
-    git clone https://github.com/aoitsme/stargate_kernel_sony_tama -b rebase kernel/sony/sdm845
+    git clone https://github.com/aoitsme/stargate_kernel_sony_tama -b stargate kernel/sony/sdm845
     git clone https://github.com/aoitsme/android_device_sony_"$DEVICE_CODE" -b lunaris-16.2 device/sony/"$DEVICE_CODE"
     git clone https://github.com/aoitsme/android_device_sony_tama-common -b lineage-23.2-dolby device/sony/tama-common
     git clone https://github.com/aoitsme/android_hardware_sony_SonyOpenTelephony -b lineage-23.2 hardware/sony/SonyOpenTelephony
