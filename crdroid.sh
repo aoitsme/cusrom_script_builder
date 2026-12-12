@@ -59,7 +59,7 @@ upload_files() {
 if [ $# -eq 0 ]; then
     echo "Error: No file specified for upload." >&2
     echo "Usage: $0 /path/to/your/file" >&2
-    return 1
+    exit 1
 fi
 
 echo "Fetching best server from Gofile..." >&2
@@ -70,11 +70,12 @@ if [ -z "$BEST_SERVER" ]; then
     BEST_SERVER="store3"
 fi
 
-local UPLOAD_FAILED=0
+UPLOAD_FAILED=0
+UPLOAD_RESULTS=""
 
 for FILE in "$@"; do
   if [ ! -f "$FILE" ]; then
-    echo "\"$FILE\" not found! Skipping." >&2
+    echo "\"$FILE\" not found!" >&2
     UPLOAD_FAILED=1
     continue
   fi
@@ -95,9 +96,9 @@ for FILE in "$@"; do
           echo "Success!" >&2
           echo "Link: ${GOLINK}" >&2
 
-          echo "${FILENAME}|${FILESIZE}|${GOLINK}"
+          UPLOAD_RESULTS+="${FILENAME}|${FILESIZE}|${GOLINK}"$'\n'
       else
-          echo "Upload failed: Download link not found." >&2
+          echo "Failed to retrieve download link for $FILENAME." >&2
           UPLOAD_FAILED=1
       fi
   else
@@ -106,12 +107,13 @@ for FILE in "$@"; do
   fi
 done
 
-if [[ $UPLOAD_FAILED -eq 1 ]]; then
+if [[ $UPLOAD_FAILED -eq 0 ]]; then
+    printf "%s" "$UPLOAD_RESULTS"
+    return 0
+else
     echo "UPLOAD_FAILED"
     return 1
 fi
-
-return 0
 }
 
 # =========================================================
@@ -175,6 +177,7 @@ start_build_process() {
 
     if [[ $BUILD_STATUS -eq 0 ]]; then
         PRODUCT_OUT="out/target/product/$DEVICE_CODE"
+
         ZIP_FILE=$(ls -t "$PRODUCT_OUT"/*"$DEVICE_CODE"*.zip 2>/dev/null | head -n 1)
 
         UPLOAD_RESULT=$(upload_files \
@@ -182,11 +185,12 @@ start_build_process() {
             "$PRODUCT_OUT/boot.img" \
             "$PRODUCT_OUT/dtbo.img")
 
-        if [[ "$UPLOAD_RESULT" != *"UPLOAD_FAILED"* ]]; then
+        if [[ "$UPLOAD_RESULT" != "UPLOAD_FAILED" ]]; then
             UPLOAD_LINKS=""
 
             while IFS='|' read -r FILENAME FILESIZE GOLINK; do
                 [[ -z "$FILENAME" ]] && continue
+
                 UPLOAD_LINKS+=$'\n   - <a href="'"$GOLINK"$'">'"$FILENAME"$'</a> ('"$FILESIZE"$')'
             done <<< "$UPLOAD_RESULT"
 

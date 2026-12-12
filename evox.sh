@@ -71,9 +71,13 @@ if [ -z "$BEST_SERVER" ]; then
     BEST_SERVER="store3"
 fi
 
+UPLOAD_FAILED=0
+UPLOAD_RESULTS=""
+
 for FILE in "$@"; do
   if [ ! -f "$FILE" ]; then
-    echo "\"$FILE\" not found! Skipping." >&2
+    echo "\"$FILE\" not found!" >&2
+    UPLOAD_FAILED=1
     continue
   fi
 
@@ -89,17 +93,28 @@ for FILE in "$@"; do
   if [[ -n "$UPLOAD_STATUS" ]]; then
       GOLINK=$(echo "$RESPONSE" | grep -oP '"downloadPage":"\K[^"]+')
 
-      echo "Success!" >&2
-      echo "Link: ${GOLINK}" >&2
+      if [[ -n "$GOLINK" ]]; then
+          echo "Success!" >&2
+          echo "Link: ${GOLINK}" >&2
 
-      echo "${FILENAME}|${FILESIZE}|${GOLINK}"
-      return 0
+          UPLOAD_RESULTS+="${FILENAME}|${FILESIZE}|${GOLINK}"$'\n'
+      else
+          echo "Failed to retrieve download link for $FILENAME." >&2
+          UPLOAD_FAILED=1
+      fi
   else
       echo "Upload failed! Response: $RESPONSE" >&2
-      echo "UPLOAD_FAILED"
-      return 1
+      UPLOAD_FAILED=1
   fi
 done
+
+if [[ $UPLOAD_FAILED -eq 0 ]]; then
+    printf "%s" "$UPLOAD_RESULTS"
+    return 0
+else
+    echo "UPLOAD_FAILED"
+    return 1
+fi
 }
 
 # =========================================================
@@ -168,12 +183,25 @@ start_build_process() {
     DURATION_FORMATTED=$(format_duration $DURATION)
 
     if [[ $BUILD_STATUS -eq 0 ]]; then
-        ZIP_FILE=$(ls -t out/target/product/"$DEVICE_CODE"/*"$DEVICE_CODE"*.zip 2>/dev/null | head -n 1)
-        UPLOAD_RESULT=$(upload_files "$ZIP_FILE")
+        PRODUCT_OUT="out/target/product/$DEVICE_CODE"
+
+        ZIP_FILE=$(ls -t "$PRODUCT_OUT"/*"$DEVICE_CODE"*.zip 2>/dev/null | head -n 1)
+
+        UPLOAD_RESULT=$(upload_files \
+            "$ZIP_FILE" \
+            "$PRODUCT_OUT/boot.img" \
+            "$PRODUCT_OUT/dtbo.img")
 
         if [[ "$UPLOAD_RESULT" != "UPLOAD_FAILED" ]]; then
-            IFS='|' read -r FILENAME FILESIZE GOLINK <<< "$UPLOAD_RESULT"
-            final_msg=$'⚙️ <b>ROM Build Finished!</b>\n\n• <b>ROM:</b> '"$BUILD_TARGET"$'\n• <b>Android:</b> '"$ANDROID_VERSION"$'\n• <b>Device:</b> '"$DEVICE_CODE"$'\n• <b>File:</b> '"$FILENAME"$'\n• <b>Size:</b> '"$FILESIZE"$'\n• <b>Link:</b> '"$GOLINK"$'\n• <b>Finish Time:</b> '"$(date '+%Y-%m-%d %H:%M:%S %Z')"$'\n• <b>Duration:</b> '"$DURATION_FORMATTED"$'\n• <b>Status:</b> Success'
+            UPLOAD_LINKS=""
+
+            while IFS='|' read -r FILENAME FILESIZE GOLINK; do
+                [[ -z "$FILENAME" ]] && continue
+
+                UPLOAD_LINKS+=$'\n   - <a href="'"$GOLINK"$'">'"$FILENAME"$'</a> ('"$FILESIZE"$')'
+            done <<< "$UPLOAD_RESULT"
+
+            final_msg=$'⚙️ <b>ROM Build Finished!</b>\n\n• <b>ROM:</b> '"$BUILD_TARGET"$'\n• <b>Android:</b> '"$ANDROID_VERSION"$'\n• <b>Device:</b> '"$DEVICE_CODE"$'\n• <b>Finish Time:</b> '"$(date '+%Y-%m-%d %H:%M:%S %Z')"$'\n• <b>Duration:</b> '"$DURATION_FORMATTED"$'\n• <b>Status:</b> Success\n• <b>Uploaded Files:</b>'"$UPLOAD_LINKS"
         else
             final_msg=$'⚙️ <b>ROM Build Finished!</b>\n\n• <b>ROM:</b> '"$BUILD_TARGET"$'\n• <b>Android:</b> '"$ANDROID_VERSION"$'\n• <b>Device:</b> '"$DEVICE_CODE"$'\n• <b>Finish Time:</b> '"$(date '+%Y-%m-%d %H:%M:%S %Z')"$'\n• <b>Duration:</b> '"$DURATION_FORMATTED"$'\n• <b>Status:</b> Upload failed'
         fi
