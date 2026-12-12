@@ -124,8 +124,12 @@ fi
 start_build_process() {
     START_TIME=$(date +%s)
 
+    local build_server
+    build_server=$(hostname -f 2>/dev/null || hostname 2>/dev/null)
+    build_server="${build_server:-${HOSTNAME:-unknown}}"
+
     echo "Sending build start message..."
-    initial_msg=$'⚙️ <b>ROM Build Started!</b>\n\n• <b>ROM:</b> '"$BUILD_TARGET"$'\n• <b>Android:</b> '"$ANDROID_VERSION"$'\n• <b>Device:</b> '"$DEVICE_CODE"$'\n• <b>Server:</b> foss.crave.io\n• <b>Start Time:</b> '"$(date '+%Y-%m-%d %H:%M:%S %Z')"
+    initial_msg=$'⚙️ <b>ROM Build Started!</b>\n\n• <b>ROM:</b> '"$BUILD_TARGET"$'\n• <b>Android:</b> '"$ANDROID_VERSION"$'\n• <b>Device:</b> '"$DEVICE_CODE"$'\n• <b>Server:</b> '"$build_server"$'\n• <b>Start Time:</b> '"$(date '+%Y-%m-%d %H:%M:%S %Z')"
     send_telegram_msg "$TG_CHAT_ID" "$initial_msg"
     
     echo "Removing local changes..."
