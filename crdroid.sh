@@ -115,7 +115,6 @@ start_build_process() {
     
     echo "Removing local changes..."
     rm -rf .repo/local_manifests
-    rm -rf frameworks/native
     rm -rf kernel/sony
     rm -rf device/sony
     rm -rf hardware/sony
@@ -135,14 +134,6 @@ start_build_process() {
       /opt/crave/resync.sh
     fi
     repo sync
-    
-    echo "Patch frameroks_native..."
-    cd frameworks/native
-    wget https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/patch/001-temp-fix-camera.patch
-    wget https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/patch/002-temp-fix-camera.patch
-    git am 001-temp-fix-camera.patch
-    git am 002-temp-fix-camera.patch
-    cd -
 
     echo "Cloning device trees..."
     git clone https://github.com/aoitsme/stargate_kernel_sony_tama -b stargate kernel/sony/sdm845
