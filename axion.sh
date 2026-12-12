@@ -115,7 +115,6 @@ start_build_process() {
     
     echo "Removing local changes..."
     rm -rf .repo/local_manifests
-    rm -rf frameworks/native
     rm -rf system/logging
     rm -rf kernel/sony
     rm -rf device/sony
@@ -136,14 +135,6 @@ start_build_process() {
       /opt/crave/resync.sh
     fi
     repo sync
-
-    echo "Patch frameroks_native..."
-    cd frameworks/native
-    wget https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/patch/001-temp-fix-camera.patch
-    wget https://raw.githubusercontent.com/aoitsme/cusrom_script_builder/refs/heads/main/patch/002-temp-fix-camera.patch
-    git am 001-temp-fix-camera.patch
-    git am 002-temp-fix-camera.patch
-    cd -
 
     cd system/logging
     wget https://github.com/ximi-daisy/android_system_logging/commit/5dc077d59ad4e564e71b98975befcd2b3a5119fa.patch
