@@ -159,7 +159,7 @@ start_build_process() {
     
     echo "Starting ROM build..."
     . build/envsetup.sh
-    export WITH_GMS=false
+    export WITH_GMS=true
     export TARGET_INCLUDE_ACCORD=false
     export TARGET_INCLUDE_GRAMOPHONE=false
     export TARGET_INCLUDE_VIPERFX=false
